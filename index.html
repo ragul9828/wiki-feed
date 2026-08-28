@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>WikiTok Live</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      height: 100%;
+      height: 100dvh;
+      background-color: #05070e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Top Navigation Header */
+    .header-nav {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+      background: linear-gradient(180deg, rgba(5,7,14,0.96) 0%, rgba(5,7,14,0.75) 75%, rgba(5,7,14,0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(16px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #38bdf8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:active {
+      background: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Category Scroll Bar */
+    .category-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .category-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .cat-chip.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.5);
+    }
+
+    /* Vertical Fullscreen Feed */
+    .feed-container {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .feed-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 18px max(24px, env(safe-area-inset-bottom));
+      overflow: hidden;
+      background-color: #0b0f19;
+    }
+
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.44);
+      z-index: 0;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5,7,14,0.2) 0%, rgba(5,7,14,0.15) 35%, rgba(5,7,14,0.96) 78%);
+      z-index: 1;
+    }
+
+    .card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    .info-box {
+      flex: 1;
+    }
+
+    .hook-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+
+    .extract {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
+    .read-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      touch-action: manipulation;
+    }
+
+    .read-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* TikTok Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 2px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .action-btn:active {
+      transform: scale(0.88);
+    }
+
+    .action-btn.liked {
+      color: #f43f5e;
+      background: rgba(244, 63, 94, 0.25);
+      border-color: #f43f5e;
+    }
+
+    .action-btn.speaking {
+      animation: pulse 1.2s infinite;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.35);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .action-label {
+      font-size: 0.6rem;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .heart-burst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      font-size: 80px;
+      color: #f43f5e;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    }
+
+    .heart-burst.animate {
+      transform: translate(-50%, -50%) scale(1.3);
+      opacity: 1;
+    }
+
+    .loader-spinner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: #38bdf8;
+      font-weight: 700;
+      z-index: 25;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header-nav">
+    <div class="top-controls">
+      <div class="app-title">WikiTok Live</div>
+      <div class="top-actions">
+        <button class="pill-btn" id="speedToggleBtn">1.0x</button>
+        <button class="pill-btn" id="langToggleBtn">Article: Tamil</button>
+      </div>
+    </div>
+    
+    <div class="category-scroll" id="categoryTabs">
+      <button class="cat-chip active" data-category="all">All</button>
+      <button class="cat-chip" data-category="space">Space</button>
+      <button class="cat-chip" data-category="tech">Tech</button>
+      <button class="cat-chip" data-category="science">Science</button>
+      <button class="cat-chip" data-category="entertainment">Entertainment</button>
+    </div>
+  </header>
+
+  <div class="loader-spinner" id="loaderSpinner">Loading live cards...</div>
+  <div class="feed-container" id="feed"></div>
+
+  <script>
+    const feed = document.getElementById('feed');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const speedToggleBtn = document.getElementById('speedToggleBtn');
+    const loaderSpinner = document.getElementById('loaderSpinner');
+
+    let currentLang = 'ta'; // 'ta' or 'en'
+    let currentCategory = 'all';
+    let ttsSpeed = 1.0;
+    let isFetching = false;
+    let seenTitles = new Set();
+
+    // Query terms for category-based searches
+    const SEARCH_KEYWORDS = {
+      space: ["விண்வெளி", "கோள்", "வானியல்", "சூரியக் குடும்பம்", "நாசா", "Space", "Astronomy", "Galaxy", "Cosmos", "Exoplanet"],
+      tech: ["கணினியியல்", "செயற்கை நுண்ணறிவு", "தொழில்நுட்பம்", "இணையம்", "ரோபோவியல்", "Artificial intelligence", "Computing", "Robotics", "Software"],
+      science: ["இயற்பியல்", "வேதியியல்", "உயிரியல்", "மனித உடற்கூறியல்", "மரபியல்", "Physics", "Chemistry", "Biology", "Neuroscience", "Evolution"],
+      entertainment: ["திரைப்படம்", "இசை", "திரைப்பட இயக்கம்", "நாடகம்", "கலை", "Cinema", "Film director", "Music", "Animation"]
+    };
+
+    // Live Wikipedia REST API Fetcher
+    async function fetchLiveSummary() {
+      const subdomain = currentLang;
+      try {
+        if (currentCategory === 'all') {
+          // 1. Fetch live pure random article
+          const res = await fetch(`https://${subdomain}.wikipedia.org/api/rest_v1/page/random/summary`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.extract && data.extract.length > 40 && !seenTitles.has(data.title)) {
+            seenTitles.add(data.title);
+            return formatWikiData(data, "Live Wiki");
+          }
+        } else {
+          // 2. Search category keyword & get summary
+          const list = SEARCH_KEYWORDS[currentCategory];
+          const query = list[Math.floor(Math.random() * list.length)];
+          const searchUrl = `https://${subdomain}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=15&prop=extracts|pageimages|langlinks&lllang=${subdomain === 'ta' ? 'en' : 'ta'}&exintro=1&explaintext=1&piprop=original|thumbnail&pithumbsize=800&format=json&origin=*`;
+          
+          const res = await fetch(searchUrl);
+          const json = await res.json();
+          const pages = Object.values(json?.query?.pages || {});
+          const valid = pages.filter(p => p.extract && p.extract.length > 40 && !seenTitles.has(p.title));
+          
+          if (valid.length > 0) {
+            const page = valid[Math.floor(Math.random() * valid.length)];
+            seenTitles.add(page.title);
+            return {
+              title: page.title,
+              extract: page.extract,
+              img: page.original?.source || page.thumbnail?.source || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+              url: `https://${subdomain}.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
+              tag: currentCategory.toUpperCase()
+            };
+          }
+        }
+      } catch (err) {
+        console.error("Live fetch error:", err);
+      }
+      return null;
+    }
+
+    function formatWikiData(data, tag) {
+      return {
+        title: data.title,
+        extract: data.extract,
+        img: data.originalimage?.source || data.thumbnail?.source || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+        url: data.content_urls?.desktop?.page || `https://${currentLang}.wikipedia.org/wiki/${encodeURIComponent(data.title)}`,
+        tag: tag
+      };
+    }
+
+    function createCard(item) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      card.innerHTML = `
+        <img class="bg-img" src="${item.img}" alt="${item.title}" loading="lazy" />
+        <div class="card-overlay"></div>
+        <div class="heart-burst">❤️</div>
+
+        <div class="card-bottom">
+          <div class="info-box">
+            <span class="hook-badge">✦ ${item.tag}</span>
+            <h2 class="title">${item.title.replace(/_/g, ' ')}</h2>
+            <p class="extract">${item.extract}</p>
+            <a class="read-btn" href="${item.url}" target="_blank" rel="noopener">
+              Read Article &rarr;
+            </a>
+          </div>
+
+          <div class="sidebar">
+            <button class="action-btn like-btn" title="Like">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span class="action-label">Like</span>
+            </button>
+
+            <button class="action-btn tts-btn" title="Listen">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              <span class="action-label">Listen</span>
+            </button>
+
+            <button class="action-btn share-btn" title="Share">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+              <span class="action-label">Share</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Speech Synthesis
+      const ttsBtn = card.querySelector('.tts-btn');
+      ttsBtn.onclick = (e) => {
+        e.stopPropagation();
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            ttsBtn.classList.remove('speaking');
+            return;
+          }
+          const curTitle = card.querySelector('.title').textContent;
+          const curExtract = card.querySelector('.extract').textContent;
+          const utterance = new SpeechSynthesisUtterance(`${curTitle}. ${curExtract}`);
+          utterance.lang = currentLang === 'ta' ? 'ta-IN' : 'en-US';
+          utterance.rate = ttsSpeed;
+          utterance.onstart = () => ttsBtn.classList.add('speaking');
+          utterance.onend = () => ttsBtn.classList.remove('speaking');
+          utterance.onerror = () => ttsBtn.classList.remove('speaking');
+          window.speechSynthesis.speak(utterance);
+        }
+      };
+
+      // Double-Tap to Like
+      const likeBtn = card.querySelector('.like-btn');
+      const heartBurst = card.querySelector('.heart-burst');
+      likeBtn.onclick = (e) => {
+        e.stopPropagation();
+        likeBtn.classList.toggle('liked');
+        heartBurst.classList.add('animate');
+        setTimeout(() => heartBurst.classList.remove('animate'), 600);
+      };
+
+      // Share
+      const shareBtn = card.querySelector('.share-btn');
+      shareBtn.onclick = (e) => {
+        e.stopPropagation();
+        const curTitle = card.querySelector('.title').textContent;
+        const readBtn = card.querySelector('.read-btn');
+        if (navigator.share) {
+          navigator.share({ title: `WikiTok: ${curTitle}`, url: readBtn.href }).catch(() => {});
+        } else {
+          navigator.clipboard.writeText(readBtn.href);
+          alert('Link copied to clipboard!');
+        }
+      };
+
+      return card;
+    }
+
+    async function appendMoreCards(count = 4) {
+      if (isFetching) return;
+      isFetching = true;
+      loaderSpinner.style.display = 'block';
+
+      for (let i = 0; i < count; i++) {
+        const item = await fetchLiveSummary();
+        if (item) {
+          feed.appendChild(createCard(item));
+        }
+      }
+
+      loaderSpinner.style.display = 'none';
+      isFetching = false;
+    }
+
+    async function initFeed() {
+      feed.innerHTML = '';
+      seenTitles.clear();
+      await appendMoreCards(4);
+    }
+
+    // Language Toggle
+    langToggleBtn.onclick = () => {
+      currentLang = currentLang === 'ta' ? 'en' : 'ta';
+      langToggleBtn.textContent = currentLang === 'ta' ? "Article: Tamil" : "Article: English";
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      initFeed();
+    };
+
+    // Speed Controller
+    speedToggleBtn.onclick = () => {
+      if (ttsSpeed === 1.0) ttsSpeed = 1.25;
+      else if (ttsSpeed === 1.25) ttsSpeed = 0.75;
+      else ttsSpeed = 1.0;
+      speedToggleBtn.textContent = `${ttsSpeed}x`;
+    };
+
+    // Category Selector
+    categoryTabs.onclick = (e) => {
+      const chip = e.target.closest('.cat-chip');
+      if (!chip || chip.classList.contains('active')) return;
+
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+
+      currentCategory = chip.dataset.category;
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      initFeed();
+    };
+
+    // Endless Infinite Scroll Listener
+    feed.addEventListener('scroll', () => {
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        document.querySelectorAll('.tts-btn').forEach(btn => btn.classList.remove('speaking'));
+      }
+
+      const distanceToBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+      if (distanceToBottom < feed.clientHeight * 2.5) {
+        appendMoreCards(3);
+      }
+    });
+
+    initFeed();
+  </script>
+</body>
+  </html>
+  
